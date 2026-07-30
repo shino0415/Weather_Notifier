@@ -1,0 +1,18 @@
+# ===== 固定地点（毎日通知する自宅などの地点） =====
+default_location:
+  name: "自宅"
+  lat: 35.8617   # 例: さいたま市付近の緯度
+  lon: 139.6455  # 例: さいたま市付近の経度
+
+# ===== 一時地点（期間限定で追加通知する地点） =====
+# 本番運用ではDiscordの /travel add コマンドで追加した地点がCloud Storageに保存され、
+# そちらが優先的に使われる（GCS_BUCKET_NAME環境変数が設定されている場合）。
+# ここに書く temporary_locations は、GCS未設定時のローカル開発用フォールバック。
+# start_date, end_date は "YYYY-MM-DD" 形式（当日を含む）
+temporary_locations: []
+
+# ===== 通知設定 =====
+notify:
+  # 何時に通知するか（コンテナのタイムゾーンに依存するので Dockerfile 側で TZ=Asia/Tokyo を設定している）
+  hour: 7
+  minute: 0

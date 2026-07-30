@@ -1,0 +1,10 @@
+services:
+  weather-notifier:
+    build: .
+    container_name: weather-notifier
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      # config.yaml をホスト側で編集したらコンテナ再起動なしで反映されるようにマウント
+      - ./config.yaml:/app/config.yaml:ro
