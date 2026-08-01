@@ -4,13 +4,13 @@
 固定地点（自宅など）に加えて、期間を指定した一時地点（旅行先など）も設定でき、
 その期間だけ追加で天気情報を通知します。一時地点はDiscordのスラッシュコマンド
 （`/travel add` `/travel remove` `/travel list`）から追加・削除でき、その場で
-天気を確認したいときは `/weather` で今すぐ取得できます。
+天気を確認したいときは `/weather` で今すぐ取得できます。コマンド一覧は `/help` で確認できます。
 
 ## 特徴
 
 - **APIキー登録不要**: 天気データ・地名の緯度経度変換は [Open-Meteo](https://open-meteo.com/) の無料APIを使用
 - **Docker Composeだけで常駐稼働**: 毎日の自動通知は `docker compose up -d` の1コマンドで起動
-- **Discordスラッシュコマンド対応**: `/weather`（今すぐ天気を確認）、`/travel add/remove/list`（一時地点の管理）
+- **Discordスラッシュコマンド対応**: `/weather`（今すぐ天気を確認）、`/travel add/remove/list`（一時地点の管理）、`/help`（コマンド一覧を表示）
 - **本人限定**: スラッシュコマンドは`DISCORD_OWNER_ID`で指定した本人以外は実行不可
 - **障害に強い設計**:
   - 天気取得に失敗した地点があっても、他の地点の通知は続行
@@ -36,12 +36,12 @@ flowchart LR
 
 ### 2. Discordスラッシュコマンド（Cloud Run）
 
-`/weather` `/travel add/remove/list` は、Discordの3秒応答制限を回避するため
+`/weather` `/travel add/remove/list` `/help` は、Discordの3秒応答制限を回避するため
 2つのCloud Runサービスに分けて処理します。
 
 ```mermaid
 flowchart LR
-    U[Discordユーザー] -->|"/weather, /travel..."| A["Service A: interactions_server<br>公開・認証なし<br>署名検証 + 本人IDチェックのみ"]
+    U[Discordユーザー] -->|"/weather, /travel, /help..."| A["Service A: interactions_server<br>公開・認証なし<br>署名検証 + 本人IDチェックのみ"]
     A -->|deferred応答を即返す| U
     A -->|コマンドをキューへ投入| Q[("Cloud Tasks<br>キュー")]
     Q -->|OIDCトークン付きで呼び出し| B["Service B: task_worker<br>IAM認証必須<br>Cloud Tasksからのみ許可"]
@@ -118,7 +118,7 @@ docker compose logs -f
 
 ### 2. Discordスラッシュコマンド（Cloud Run、任意）
 
-`/weather` `/travel` を使いたい場合のみ必要な手順。`docker-compose.yml`はバッチ通知用
+`/weather` `/travel` `/help` を使いたい場合のみ必要な手順。`docker-compose.yml`はバッチ通知用
 コンテナのみを起動するため、この部分は別途Cloud Runへデプロイする。
 
 #### 2-1. Discord Developer Portalでアプリ設定
@@ -178,7 +178,7 @@ weather-notifier/
 ├── app/
 │   ├── main.py               # バッチ通知のエントリーポイント（スケジューラ）
 │   ├── weather_service.py    # 今日の対象地点解決・天気メッセージ組み立て（main.py / commands.py共通）
-│   ├── commands.py           # /weather, /travel の実処理（task_worker から呼ばれる）
+│   ├── commands.py           # /weather, /travel, /help の実処理（task_worker から呼ばれる）
 │   ├── config_loader.py      # config.yaml のパースと地点フィルタリング（JST基準）
 │   ├── weather_client.py     # Open-Meteo 天気APIクライアント
 │   ├── geocoding.py          # Open-Meteo Geocoding APIクライアント（地名→緯度経度）

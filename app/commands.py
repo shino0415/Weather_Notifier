@@ -29,7 +29,20 @@ def dispatch(command: str, subcommand: Optional[str], options: dict) -> str:
             return _cmd_travel_remove(options["place_name"])
         if subcommand == "list":
             return _cmd_travel_list()
+    if command == "help":
+        return _cmd_help()
     return f"不明なコマンドです: /{command} {subcommand or ''}"
+
+
+def _cmd_help() -> str:
+    return (
+        "利用できるコマンド一覧:\n"
+        "📍 `/weather` — 今日の天気を今すぐ確認する\n"
+        "📍 `/travel add <place_name> <start_date> <end_date>` — 一時地点を追加する\n"
+        "📍 `/travel remove <place_name>` — 一時地点を削除する\n"
+        "📍 `/travel list` — 登録されている一時地点の一覧を表示する\n"
+        "📍 `/help` — このコマンド一覧を表示する"
+    )
 
 
 def _cmd_weather() -> str:

@@ -30,6 +30,11 @@ COMMANDS = [
         "options": [],
     },
     {
+        "name": "help",
+        "description": "利用できるコマンド一覧を表示する",
+        "options": [],
+    },
+    {
         "name": "travel",
         "description": "一時地点（旅行先など）を管理する",
         "options": [
