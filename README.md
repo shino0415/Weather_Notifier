@@ -28,10 +28,10 @@
 
 ```mermaid
 flowchart LR
-    A[スケジューラ<br>毎日 hh:mm(JST) に起動] --> B[今日通知すべき地点を決定<br>config.yaml + GCS一時地点]
-    B --> C[Open-Meteo API<br>地点ごとに天気取得]
-    C --> D[メッセージ整形]
-    D --> E[Discord Webhookへ送信<br>失敗時は指数バックオフでリトライ]
+    A["スケジューラ<br>毎日 hh:mm(JST) に起動"] --> B["今日通知すべき地点を決定<br>config.yaml + GCS一時地点"]
+    B --> C["Open-Meteo API<br>地点ごとに天気取得"]
+    C --> D["メッセージ整形"]
+    D --> E["Discord Webhookへ送信<br>失敗時は指数バックオフでリトライ"]
 ```
 
 ### 2. Discordスラッシュコマンド（Cloud Run）
