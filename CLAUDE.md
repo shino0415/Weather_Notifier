@@ -93,7 +93,14 @@ docker compose logs -f
 `config.yaml` is bind-mounted read-only into the batch container, so edits apply without a rebuild
 (but do require a restart to be picked up, since it's only read at scheduler startup / per RUN_ONCE run).
 
-There is no test suite and no lint config in this repo.
+`pytest` unit tests live under `tests/`, covering `config_loader`, `weather_client`, `geocoding`,
+`notifier`, `discord_verify`, `weather_service`, and `commands` — all external HTTP/GCS calls are
+mocked via `monkeypatch`. Run with `pip install -r requirements-dev.txt && pytest` (pytest config
+is in `pyproject.toml`, which adds `app/` to `pythonpath` so tests import modules the same flat way
+`app/` code does). CI (`.github/workflows/test.yml`) runs this on every push/PR to `master`. The
+Flask HTTP layer (`interactions_server.py`, `task_worker.py`) and GCP client wiring
+(`storage.py`, `tasks_client.py`, `discord_client.py`) are not covered — only pure/mockable logic
+is. There is no lint config in this repo.
 
 ## Conventions
 

@@ -1,5 +1,7 @@
 # Weather Notifier
 
+[![Test](https://github.com/shino0415/Weather_Notifier/actions/workflows/test.yml/badge.svg)](https://github.com/shino0415/Weather_Notifier/actions/workflows/test.yml)
+
 毎朝決まった時間に、天気・気温・時間帯別降水確率をDiscordへ自動通知するツールです。
 固定地点（自宅など）に加えて、期間を指定した一時地点（旅行先など）も設定でき、
 その期間だけ追加で天気情報を通知します。一時地点はDiscordのスラッシュコマンド
@@ -172,6 +174,19 @@ DISCORD_BOT_TOKEN=... DISCORD_APPLICATION_ID=... DISCORD_GUILD_ID=... \
 Developer PortalのGeneral InformationでService AのURL + `/interactions` を
 「INTERACTIONS ENDPOINT URL」に設定する。
 
+## テスト
+
+外部API呼び出し（Open-Meteo・Discord・GCS）をすべてモックした pytest によるユニットテストを用意しています。
+地点フィルタリングの日付境界、天気/位置情報APIのレスポンス異常系、Discord署名検証、
+`/travel add|remove|list` の入力バリデーションなど、コアロジックを対象にしています。
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+push・PR時にGitHub Actions（`.github/workflows/test.yml`）で自動実行されます。
+
 ## ディレクトリ構成
 
 ```
@@ -192,10 +207,13 @@ weather-notifier/
 │   └── storage.py            # 一時地点データのGCS読み書き
 ├── scripts/
 │   └── register_slash_commands.py  # スラッシュコマンド登録（ローカルで一度だけ実行）
+├── tests/                      # pytestによるユニットテスト（外部API呼び出しはモック）
+├── .github/workflows/test.yml  # push・PR時にpytestを自動実行するCI
 ├── config.yaml                # 地点・通知時刻の設定
 ├── Dockerfile                  # バッチ通知（main.py）用
 ├── Dockerfile.web              # Service A/B（Cloud Run）共通
 ├── docker-compose.yml          # バッチ通知の常駐起動用
 ├── requirements.txt
+├── requirements-dev.txt        # テスト実行用（requirements.txt + pytest）
 └── .env.example
 ```
